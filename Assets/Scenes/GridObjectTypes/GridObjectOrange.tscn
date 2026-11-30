@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://ddr0vmw5qgfb2"]
+
+[ext_resource type="Script" uid="uid://dsvagjugyu68b" path="res://Assets/Scripts/GameObjects/GridObject.cs" id="1_1r0o4"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_oeroj"]
+load_path = "res://.godot/imported/977.png-7fbcec45547f2d747cb172010905d103.ctex"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oeroj"]
+atlas = SubResource("CompressedTexture2D_oeroj")
+region = Rect2(448, 0, 64, 64)
+
+[node name="GridObject" type="Control" unique_id=2061278175]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_1r0o4")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=638955079]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -1088.0
+offset_bottom = -584.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("AtlasTexture_oeroj")
+stretch_mode = 2
