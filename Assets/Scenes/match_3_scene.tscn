@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://b52cdijhm2sgr"]
+
+[ext_resource type="Script" uid="uid://c0bn6aslmep5s" path="res://Assets/Scripts/GameObjects/Match3SceneConrol.cs" id="1_tvvhv"]
+[ext_resource type="PackedScene" uid="uid://d0mryaljyf3xf" path="res://Assets/Scenes/GridObject.tscn" id="2_42p6h"]
+[ext_resource type="Script" uid="uid://dk7g30slxpx8g" path="res://Assets/Scripts/GameObjects/GridManipulation.cs" id="3_tvvhv"]
+
+[node name="Match3Scene" type="Control" unique_id=1254009499 node_paths=PackedStringArray("GridContainer")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_tvvhv")
+GridContainer = NodePath("PanelContainer/HBoxContainer/PanelContainer2/Container")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=323960002]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer" unique_id=787159514]
+layout_mode = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="PanelContainer/HBoxContainer" unique_id=765954229]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.3
+
+[node name="PanelContainer2" type="PanelContainer" parent="PanelContainer/HBoxContainer" unique_id=280245638]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.7
+mouse_filter = 1
+
+[node name="Container" type="GridContainer" parent="PanelContainer/HBoxContainer/PanelContainer2" unique_id=2020675284]
+layout_mode = 2
+columns = 4
+script = ExtResource("3_tvvhv")
+GridSize = Vector2(10, 10)
+GridObjectScene = ExtResource("2_42p6h")
+
+[node name="PanelContainer3" type="PanelContainer" parent="PanelContainer/HBoxContainer" unique_id=949216460]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.3
