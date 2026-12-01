@@ -1,9 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Diagnostics;
-using System.IO;
+using System.Threading.Tasks;
 using System.Linq;
 
 public partial class GridManipulation : GridContainer
@@ -26,6 +24,7 @@ public partial class GridManipulation : GridContainer
     public override void _Ready()
     {
         GameEvents.GameEventInstance.OnGridObjectClicked += GetClickedChildAtCoordinates;
+        GameEvents.GameEventInstance.OnFinalPieceActed += FoundMatch3;
         grid = new GridObject[(int)GridSize.X, (int)GridSize.Y];
         Columns = (int)GridSize.X;
         Rows = (int)GridSize.Y;
@@ -51,8 +50,8 @@ public partial class GridManipulation : GridContainer
                 grid[x, y] = gridObject;
             }
         }
-
-        if(CheckForMatch3()){ FoundMatch3(); }
+        
+        FoundMatch3();
         
         if(!GridHasValidMatch()){ ResetGrid(); }
     }
@@ -204,7 +203,7 @@ public partial class GridManipulation : GridContainer
     /// </summary>
     /// <param name="dx">position delta along x-axis</param>
     /// <param name="dy">position delta along y-axis</param>
-    private void TryMove(int dx = 0, int dy = 0)
+    private async Task TryMove(int dx = 0, int dy = 0)
     {
         if (selectedObject == null) return;
         if (selectedObject.x_posOngrid + dx < 0 || selectedObject.x_posOngrid + dx >= Columns ||
@@ -218,8 +217,13 @@ public partial class GridManipulation : GridContainer
 
             if (targetObject != null && CheckSwappedIsValidMatch(selectedObject, targetObject))
             {
+                selectedObject.MoveManaToPostion(dx, dy);
+                await targetObject.MoveManaToPostion(-dx, -dy);
                 SwapGridObjects(selectedObject, targetObject);
-                if(CheckForMatch3()){ FoundMatch3(); }
+                
+                HashSet<GridObject> mathches= FindMatches();
+                DestroyMatchedPieces(mathches);
+                //FoundMatch3();
             }
         }
     } 
@@ -239,17 +243,19 @@ public partial class GridManipulation : GridContainer
         obj1.cellType = obj2Type;
         obj2.cellType = obj1Type;
 
-        obj1.UpdateTexture();
-        obj2.UpdateTexture();   
+        // obj1.UpdateTexture();
+        // obj2.UpdateTexture();   
     }
-    private void DestroyMatchedPieces(HashSet<GridObject> matchedPieces)
+
+
+    
+    private async Task DestroyMatchedPieces(HashSet<GridObject> matchedPieces)
     {
         foreach (var piece in matchedPieces)
         {
             piece.DestroyMana();
         }
         MovePiecesDown();
-        
     }
 
     private void RepopulateGrid()
@@ -257,11 +263,13 @@ public partial class GridManipulation : GridContainer
         GD.Print("repopulating the grid");
         foreach(GridObject gridObject in grid)
         {
-            gridObject.RespawnMana();
+            if(gridObject.cellType == Globals.CellType.Empty){ gridObject.RespawnMana();}
+            //gridObject.RespawnMana();
         }
-        if(CheckForMatch3()){ FoundMatch3(); }
+        FoundMatch3();
         
         if(!GridHasValidMatch()){ ResetGrid(); }
+        
     }
 
     private void ResetGrid()
@@ -271,12 +279,20 @@ public partial class GridManipulation : GridContainer
         {
             gridObject.ResetMana();
         }
-        if(CheckForMatch3()){ FoundMatch3(); }
+        FoundMatch3();
         
         if(!GridHasValidMatch()){ ResetGrid(); }
     }
 
-    private void MovePiecesDown()
+    private void updatGridTextures()
+    {
+        foreach(GridObject gridObject in grid)
+        {
+            gridObject.UpdateTexture();
+        }
+    }
+
+    private async Task MovePiecesDown()
     {
         for (int x = 0; x < Columns; x++)
         {
@@ -290,22 +306,34 @@ public partial class GridManipulation : GridContainer
                 for (int k = y - 1; k >= 0; k--)
                 {
                     if (a.cellType != Globals.CellType.Empty)
+                    {
                         break;
+                    }
 
-                        GridObject b = GetChildAtCoordinates(x, k);
-                        if(b == null)
+                    GridObject b = GetChildAtCoordinates(x, k);
+                    if(b == null)
+                    {
+                        break;
+                    }
+                    if(b.cellType != Globals.CellType.Empty)
+                    {
+                        if(k == 0)
                         {
-                            continue;
+                            //SwapGridObjects(a, b);
+                            await b.MoveManaToPostion(0, y - k, true);
                         }
-                        if(b.cellType != Globals.CellType.Empty)
+                        else
                         {
-                            SwapGridObjects(a, b); 
-                            
+                            b.MoveManaToPostion(0, y - k);    
                         }
+                        SwapGridObjects(a, b); 
+                        GD.Print($"Moving {b.cellType} piece down to {a.y_posOngrid} from {b.y_posOngrid}");
+                    }
                 }
             } 
         }
-        if(CheckForMatch3()){ FoundMatch3(); }
+        RepopulateGrid();
+        updatGridTextures();
     }
 #endregion
 
@@ -450,20 +478,23 @@ public partial class GridManipulation : GridContainer
         return false;
     }
 
-    private void FoundMatch3()
+    private async void FoundMatch3()
     {
         if (CheckForMatch3())
         {
-            DestroyMatchedPieces(matchedPieces);
-            matchedPieces.Clear();
-            RepopulateGrid();
+            HashSet<GridObject> matchedPieces = FindMatches();
+            if (matchedPieces.Count > 0)
+            {
+                await DestroyMatchedPieces(matchedPieces);
+                matchedPieces.Clear();
+            }
         }
     }
 
     private bool CheckForMatch3()
     {
         HashSet<GridObject> matchedPieces = FindMatches();
-        if (matchedPieces.Count > 0)
+        if (matchedPieces.Count >= 3)
         {
             return true;
         }

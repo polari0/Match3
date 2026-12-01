@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Godot 4.2+ specific ignores
 ~*.dll
 
@@ -28,4 +27,3 @@ mono_crash.*.json
 # Godot 4+ specific ignores
 .godot/
 /android/
->>>>>>> master
