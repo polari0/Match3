@@ -51,12 +51,31 @@ public partial class GridManipulation : GridContainer
             }
         }
         
-        FoundMatch3();
+        ClearInitialMatches();
         
         if(!GridHasValidMatch()){ ResetGrid(); }
     }
 
 
+    /// <summary>
+    /// simple function that clears initial matches without showing the player cascade effects since they are bugged. 
+    /// </summary>
+    private void ClearInitialMatches()
+    {
+        if (CheckForMatch3())
+        {
+            HashSet<GridObject> matchedPieces = FindMatches();
+            if (matchedPieces.Count >= 3)
+            {
+                foreach(GridObject match in matchedPieces)
+                {
+                    match.ResetMana();
+                }
+                matchedPieces.Clear();
+            }
+        }
+        if(CheckForMatch3()){ ClearInitialMatches(); }
+    }
 
 #region GridObject Selection
     /// <summary>
@@ -224,6 +243,10 @@ public partial class GridManipulation : GridContainer
                 HashSet<GridObject> mathches= FindMatches();
                 DestroyMatchedPieces(mathches);
                 //FoundMatch3();
+            }
+            else if (targetObject != null && !CheckSwappedIsValidMatch(selectedObject, targetObject))
+            {
+                await selectedObject.MoveManaToPostion(dx, dy, false, false);
             }
         }
     } 
@@ -483,7 +506,7 @@ public partial class GridManipulation : GridContainer
         if (CheckForMatch3())
         {
             HashSet<GridObject> matchedPieces = FindMatches();
-            if (matchedPieces.Count > 0)
+            if (matchedPieces.Count >= 3)
             {
                 await DestroyMatchedPieces(matchedPieces);
                 matchedPieces.Clear();

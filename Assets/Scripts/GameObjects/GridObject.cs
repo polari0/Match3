@@ -83,16 +83,24 @@ public partial class GridObject : Control
         UpdateTexture();
     }
 
-    public async Task MoveManaToPostion(int x, int y, bool FinalPiece = false)
+    public async Task MoveManaToPostion(int x, int y, bool FinalPiece = false, bool validMove = true)
     {
         Tween tween = GetTree().CreateTween();
 
-        tween.TweenProperty(cellTexture, "position", new Vector2(cellTexture.Position.X + x * CellSize.X, cellTexture.Position.Y + y * CellSize.Y), 0.5f).SetTrans(Tween.TransitionType.Sine);
-        await ToSignal(tween, "finished");
-        cellTexture.Position = Vector2.Zero;
-        UpdateTexture();
-        if (FinalPiece){ SendSignalImFinal(); }
-        return;
+        if (validMove == false)
+        {
+            tween.TweenProperty(cellTexture, "position", new Vector2(cellTexture.Position.X + x * CellSize.X, cellTexture.Position.Y + y * CellSize.Y), 0.5f).SetTrans(Tween.TransitionType.Sine);
+            tween.TweenProperty(cellTexture, "position", Vector2.Zero, 0.5f).SetTrans(Tween.TransitionType.Sine);
+        }
+        else
+        {
+            tween.TweenProperty(cellTexture, "position", new Vector2(cellTexture.Position.X + x * CellSize.X, cellTexture.Position.Y + y * CellSize.Y), 0.5f).SetTrans(Tween.TransitionType.Sine);
+            await ToSignal(tween, "finished");
+            cellTexture.Position = Vector2.Zero;
+            UpdateTexture();
+            if (FinalPiece){ SendSignalImFinal(); }
+            return;
+        }
     } 
 
 
