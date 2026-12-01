@@ -241,12 +241,12 @@ public partial class GridManipulation : GridContainer
                 SwapGridObjects(selectedObject, targetObject);
                 
                 HashSet<GridObject> mathches= FindMatches();
-                DestroyMatchedPieces(mathches);
+                await DestroyMatchedPieces(mathches);
                 //FoundMatch3();
             }
             else if (targetObject != null && !CheckSwappedIsValidMatch(selectedObject, targetObject))
             {
-                await selectedObject.MoveManaToPostion(dx, dy, false, false);
+                await selectedObject.MoveManaToPostion(dx, dy, false);
             }
         }
     } 
@@ -274,25 +274,28 @@ public partial class GridManipulation : GridContainer
     
     private async Task DestroyMatchedPieces(HashSet<GridObject> matchedPieces)
     {
+        List<Task> tasks = new List<Task>();
         foreach (var piece in matchedPieces)
         {
-            piece.DestroyMana();
+            tasks.Add(piece.DestroyMana());
         }
-        MovePiecesDown();
+        await Task.WhenAll(tasks);
+        await MovePiecesDown();
     }
 
-    private void RepopulateGrid()
+    private async Task RepopulateGrid()
     {
         GD.Print("repopulating the grid");
+        List<Task> tasks = new List<Task>();
         foreach(GridObject gridObject in grid)
         {
-            if(gridObject.cellType == Globals.CellType.Empty){ gridObject.RespawnMana();}
-            //gridObject.RespawnMana();
+            if(gridObject.cellType == Globals.CellType.Empty){ tasks.Add(gridObject.RespawnMana());}
         }
+        await Task.WhenAll(tasks);
+        updatGridTextures();
         FoundMatch3();
         
         if(!GridHasValidMatch()){ ResetGrid(); }
-        
     }
 
     private void ResetGrid()
@@ -317,6 +320,7 @@ public partial class GridManipulation : GridContainer
 
     private async Task MovePiecesDown()
     {
+        List<Task> movements = new List<Task>();
         for (int x = 0; x < Columns; x++)
         {
             for(int y = Rows - 1; y >= 0; y--)
@@ -340,23 +344,20 @@ public partial class GridManipulation : GridContainer
                     }
                     if(b.cellType != Globals.CellType.Empty)
                     {
-                        if(k == 0)
-                        {
-                            //SwapGridObjects(a, b);
-                            await b.MoveManaToPostion(0, y - k, true);
-                        }
-                        else
-                        {
-                            b.MoveManaToPostion(0, y - k);    
-                        }
+                        movements.Add(b.MoveManaToPostion(0, y - k));
                         SwapGridObjects(a, b); 
                         GD.Print($"Moving {b.cellType} piece down to {a.y_posOngrid} from {b.y_posOngrid}");
                     }
                 }
             } 
         }
-        RepopulateGrid();
-        updatGridTextures();
+        await Task.WhenAll(movements);
+
+        await RepopulateGrid();
+        
+
+        FoundMatch3();
+
     }
 #endregion
 

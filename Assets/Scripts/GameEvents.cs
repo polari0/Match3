@@ -22,6 +22,8 @@ public sealed class GameEvents
 
     public event Action OnFinalPieceActed;
 
+    public event Action OnMovePiecesDown;
+
     public void SceneChanged()
     {
         OnSceneChanged?.Invoke();
@@ -45,5 +47,10 @@ public sealed class GameEvents
     public void FinalPieceActed()
     {
         OnFinalPieceActed.Invoke();
+    }
+
+    public void MovePiecesDown()
+    {
+        OnMovePiecesDown.Invoke();
     }
 }

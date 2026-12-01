@@ -43,33 +43,47 @@ public partial class GridObject : Control
     {
         int row = (int)cellType;
         cellTexture.Texture = cellTextures[row];
+        cellTexture.Modulate = new Color("#ffffff");
     }
 
-    public void DestroyMana(bool FinalPiece = false)
+
+    /// <summary>
+    /// fades mana out of existence by changing alfa value to 0 over time mana then changes it's type to empty making it also have empty texture
+    /// </summary>
+    public async Task DestroyMana()
     {
         if(cellType == Globals.CellType.Empty)
         {
             return;
         }
+        Tween tween = cellTexture.CreateTween();
 
+        Color color = cellTexture.Modulate;
+        tween.TweenProperty(cellTexture, "modulate", new Color("#ffffff00"), 0.2);
+        await ToSignal(tween, "finished");
+        // cellTexture.Modulate = color;
         cellType = Globals.CellType.Empty;
         UpdateTexture();
-        if(FinalPiece){ SendSignalImFinal(); }
     }
 
 /// <summary>
 /// respawns the mana from empty type to a new random type
 /// </summary>
-    public void RespawnMana()
+    public async Task RespawnMana()
     {
         if(cellType != Globals.CellType.Empty)
         {
             return;
         }
+        Tween tween = cellTexture.CreateTween();
+
+        Color color = cellTexture.Modulate;
         var random = new Random();
         int type = random.Next(1, 6);
         cellType = (Globals.CellType)type;
         UpdateTexture();
+        tween.TweenProperty(cellTexture, "modulate", new Color("#ffffff"), 0.2);
+        //await ToSignal(tween, "finished");
     }
 
 /// <summary>
@@ -83,7 +97,7 @@ public partial class GridObject : Control
         UpdateTexture();
     }
 
-    public async Task MoveManaToPostion(int x, int y, bool FinalPiece = false, bool validMove = true)
+    public async Task MoveManaToPostion(int x, int y, bool validMove = true)
     {
         Tween tween = GetTree().CreateTween();
 
@@ -98,10 +112,11 @@ public partial class GridObject : Control
             await ToSignal(tween, "finished");
             cellTexture.Position = Vector2.Zero;
             UpdateTexture();
-            if (FinalPiece){ SendSignalImFinal(); }
             return;
         }
     } 
+
+
 
 
     public void OnGuiInput(InputEvent @event)
@@ -115,6 +130,6 @@ public partial class GridObject : Control
 
     private void SendSignalImFinal()
     {
-        GameEvents.GameEventInstance.FinalPieceActed();
+        
     }
 }
