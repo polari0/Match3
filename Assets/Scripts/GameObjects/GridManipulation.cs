@@ -24,7 +24,6 @@ public partial class GridManipulation : GridContainer
     public override void _Ready()
     {
         GameEvents.GameEventInstance.OnGridObjectClicked += GetClickedChildAtCoordinates;
-        GameEvents.GameEventInstance.OnFinalPieceActed += FoundMatch3;
         grid = new GridObject[(int)GridSize.X, (int)GridSize.Y];
         Columns = (int)GridSize.X;
         Rows = (int)GridSize.Y;
@@ -33,7 +32,7 @@ public partial class GridManipulation : GridContainer
     /// <summary>
     /// Initialized the grid by adding first randomized gridobjects into the gridcontainer and updating them to match the randomized celltype
     /// </summary>
-    public void InitializeGrid()
+    public async Task InitializeGrid()
     {
         var random = new Random();
         for (int x = 0; x < GridSize.X; x++)
@@ -53,7 +52,7 @@ public partial class GridManipulation : GridContainer
         
         ClearInitialMatches();
         
-        if(!GridHasValidMatch()){ ResetGrid(); }
+        if(!GridHasValidMatch()){ await ResetGrid(); }
     }
 
 
@@ -242,7 +241,6 @@ public partial class GridManipulation : GridContainer
                 
                 HashSet<GridObject> mathches= FindMatches();
                 await DestroyMatchedPieces(mathches);
-                //FoundMatch3();
             }
             else if (targetObject != null && !CheckSwappedIsValidMatch(selectedObject, targetObject))
             {
@@ -291,23 +289,23 @@ public partial class GridManipulation : GridContainer
         {
             if(gridObject.cellType == Globals.CellType.Empty){ tasks.Add(gridObject.RespawnMana());}
         }
-        await Task.WhenAll(tasks);
         updatGridTextures();
-        FoundMatch3();
+        await Task.WhenAll(tasks);
+        await FoundMatch3();
         
-        if(!GridHasValidMatch()){ ResetGrid(); }
+        if(!GridHasValidMatch()){ await ResetGrid(); }
     }
 
-    private void ResetGrid()
+    private async Task ResetGrid()
     {
         GD.Print("reseting the grid");
         foreach(GridObject gridObject in grid)
         {
             gridObject.ResetMana();
         }
-        FoundMatch3();
+        await FoundMatch3();
         
-        if(!GridHasValidMatch()){ ResetGrid(); }
+        if(!GridHasValidMatch()){ await ResetGrid(); }
     }
 
     private void updatGridTextures()
@@ -356,7 +354,7 @@ public partial class GridManipulation : GridContainer
         await RepopulateGrid();
         
 
-        FoundMatch3();
+        await FoundMatch3();
 
     }
 #endregion
@@ -502,7 +500,7 @@ public partial class GridManipulation : GridContainer
         return false;
     }
 
-    private async void FoundMatch3()
+    private async Task FoundMatch3()
     {
         if (CheckForMatch3())
         {

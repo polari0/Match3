@@ -20,8 +20,6 @@ public sealed class GameEvents
 
     public event Action<List<int>> OnGridObjectClicked;
 
-    public event Action OnFinalPieceActed;
-
     public event Action OnMovePiecesDown;
 
     public void SceneChanged()
@@ -42,11 +40,6 @@ public sealed class GameEvents
     public void GridObjectClicked(List<int> coordinates)
     {
         OnGridObjectClicked?.Invoke(coordinates);
-    }
-
-    public void FinalPieceActed()
-    {
-        OnFinalPieceActed.Invoke();
     }
 
     public void MovePiecesDown()

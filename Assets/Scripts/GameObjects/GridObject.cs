@@ -38,7 +38,9 @@ public partial class GridObject : Control
         cellType = (Globals.CellType)type;
     }
 
-
+    /// <summary>
+    /// Updates the cell texture based on current 
+    /// </summary>
     public void UpdateTexture()
     {
         int row = (int)cellType;
@@ -61,7 +63,6 @@ public partial class GridObject : Control
         Color color = cellTexture.Modulate;
         tween.TweenProperty(cellTexture, "modulate", new Color("#ffffff00"), 0.2);
         await ToSignal(tween, "finished");
-        // cellTexture.Modulate = color;
         cellType = Globals.CellType.Empty;
         UpdateTexture();
     }
@@ -83,7 +84,7 @@ public partial class GridObject : Control
         cellType = (Globals.CellType)type;
         UpdateTexture();
         tween.TweenProperty(cellTexture, "modulate", new Color("#ffffff"), 0.2);
-        //await ToSignal(tween, "finished");
+        await ToSignal(tween, "finished");
     }
 
 /// <summary>
@@ -97,6 +98,14 @@ public partial class GridObject : Control
         UpdateTexture();
     }
 
+
+    /// <summary>
+    /// Moves mana to given x,y position on a grid in most cases one to any cardinal direction
+    /// </summary>
+    /// <param name="x">x position where the mana should move</param>
+    /// <param name="y">y position where the mana should move</param>
+    /// <param name="validMove">by default the move is valid if it is not moves the mana to given position and back</param>
+    /// <returns></returns>
     public async Task MoveManaToPostion(int x, int y, bool validMove = true)
     {
         Tween tween = GetTree().CreateTween();
@@ -116,9 +125,10 @@ public partial class GridObject : Control
         }
     } 
 
-
-
-
+    /// <summary>
+    /// simply sends a signal withthe mana's positon on grid should never be called outside of the event call from the node it self
+    /// </summary>
+    /// <param name="event"></param>
     public void OnGuiInput(InputEvent @event)
     {
         if(@event is InputEventMouseButton mouseEvent && mouseEvent.Pressed && mouseEvent.ButtonIndex == MouseButton.Left)
@@ -126,10 +136,5 @@ public partial class GridObject : Control
             GameEvents.GameEventInstance.GridObjectClicked(new List<int> { x_posOngrid, y_posOngrid });
             GD.Print($"clicked cell at position ({x_posOngrid}, {y_posOngrid}) + celltype of clicked cell is {cellType}");
         }
-    }
-
-    private void SendSignalImFinal()
-    {
-        
     }
 }
