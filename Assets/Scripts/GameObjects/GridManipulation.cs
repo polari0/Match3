@@ -240,6 +240,7 @@ public partial class GridManipulation : GridContainer
                 SwapGridObjects(selectedObject, targetObject);
                 
                 HashSet<GridObject> mathches= FindMatches();
+                SwapGridObjects(selectedObject, targetObject, true);
                 await DestroyMatchedPieces(mathches);
             }
             else if (targetObject != null && !CheckSwappedIsValidMatch(selectedObject, targetObject))
@@ -256,16 +257,18 @@ public partial class GridManipulation : GridContainer
     /// </summary>
     /// <param name="obj1">Selected gridobject</param>
     /// <param name="obj2">Target gridobject</param>
-    private void SwapGridObjects(GridObject obj1, GridObject obj2)
+    private void SwapGridObjects(GridObject obj1, GridObject obj2, bool IsMoved = false)
     {
         Globals.CellType obj1Type = obj1.cellType;
         Globals.CellType obj2Type = obj2.cellType;
 
         obj1.cellType = obj2Type;
         obj2.cellType = obj1Type;
-
-        // obj1.UpdateTexture();
-        // obj2.UpdateTexture();   
+        if (IsMoved)
+        {
+            obj1.UpdateTexture();
+            obj2.UpdateTexture();   
+        }
     }
 
 

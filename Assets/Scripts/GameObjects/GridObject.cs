@@ -45,6 +45,7 @@ public partial class GridObject : Control
     {
         int row = (int)cellType;
         cellTexture.Texture = cellTextures[row];
+        //cellTexture.Position = Vector2.Zero;
         cellTexture.Modulate = new Color("#ffffff");
     }
 
@@ -77,7 +78,6 @@ public partial class GridObject : Control
             return;
         }
         Tween tween = cellTexture.CreateTween();
-
         Color color = cellTexture.Modulate;
         var random = new Random();
         int type = random.Next(1, 6);
@@ -92,6 +92,7 @@ public partial class GridObject : Control
 /// </summary>
     public void ResetMana()
     {
+
         var random = new Random();
         int type = random.Next(1, 6);
         cellType = (Globals.CellType)type;
@@ -119,9 +120,8 @@ public partial class GridObject : Control
         {
             tween.TweenProperty(cellTexture, "position", new Vector2(cellTexture.Position.X + x * CellSize.X, cellTexture.Position.Y + y * CellSize.Y), 0.5f).SetTrans(Tween.TransitionType.Sine);
             await ToSignal(tween, "finished");
-            cellTexture.Position = Vector2.Zero;
             UpdateTexture();
-            return;
+            cellTexture.Position = Vector2.Zero;
         }
     } 
 
