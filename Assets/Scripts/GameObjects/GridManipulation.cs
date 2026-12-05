@@ -42,7 +42,7 @@ public partial class GridManipulation : GridContainer
                 GridObject gridObject = (GridObject)GridObjectScene.Instantiate();
                 gridObject.CellSize = CellSize;
                 AddChild(gridObject);
-                gridObject.Initialize(random.Next(1, 6));
+                gridObject.Initialize(random.Next(0, 6));
                 gridObject.x_posOngrid = y;
                 gridObject.y_posOngrid = x;
                 gridObject.UpdateTexture();
@@ -132,15 +132,20 @@ public partial class GridManipulation : GridContainer
 /// <param name="x">x coordinate of the object</param>
 /// <param name="y">y coordinate of the object</param>
 /// <param name="_grid">Grid you want to search by default it is the grid in class but can be specified</param>
-/// <returns>a grid object at given coordinate values</returns>
+/// <returns>a grid object at given coordinate values if one exists</returns>
     private GridObject GetGridObjectAtCoordinates(int x, int y, GridObject[,] _grid = null)
     {
-        if(grid == null)
+        if(_grid == null)
             _grid = grid;
 
         GridObject gridObject;
-        gridObject = _grid[x, y];
-        return gridObject;
+        if (_grid[x, y] != null)
+        {
+            gridObject = _grid[x, y];
+            return gridObject;
+        }
+        else 
+            return null;
     }
 
 /// <summary>
@@ -149,18 +154,19 @@ public partial class GridManipulation : GridContainer
 /// <param name="columnNum">colum you want to retrieve</param>
 /// <param name="_grid">by default the grid is the one specified in this class</param>
 /// <returns>all objects in given column as an array</returns>
-    private GridObject[] GetGridObjectsInColum(int columnNum, GridObject[,] _grid = null)
+    private HashSet<GridObject> GetGridObjectsInColum(int columnNum, GridObject[,] _grid = null)
     {
         if(_grid == null)
             _grid = grid;
         
-        GridObject[] result = new GridObject[Columns];
+        HashSet<GridObject> result = new HashSet<GridObject>();
         if (columnNum < 0 || columnNum > Columns)
             return null;
         
         for(int i = 0; i < Rows; i++)
         {
-            result.Append(GetChildAtCoordinates(columnNum, i));
+            GridObject a = GetChildAtCoordinates(columnNum, i);
+            result.Add(a);
         }
         return result;
     }
@@ -171,22 +177,70 @@ public partial class GridManipulation : GridContainer
 /// <param name="rowNum">colum you want to retrieve</param>
 /// <param name="_grid">by default the grid is the one specified in this class</param>
 /// <returns>all objects in given row as an array</returns>
-    private GridObject[] GetGridObjectsInRow(int rowNum, GridObject[,] _grid = null)
+    private HashSet<GridObject> GetGridObjectsInRow(int rowNum, GridObject[,] _grid = null)
     {
         if(_grid == null)
             _grid = grid;
         
-        GridObject[] result = new GridObject[Columns];
+        HashSet<GridObject> result = new HashSet<GridObject>();
         if (rowNum < 0 || rowNum > Rows)
             return null;
         
         for(int i = 0; i < Rows; i++)
         {
-            result.Append(GetChildAtCoordinates(i, rowNum));
+            GridObject a = GetChildAtCoordinates(i, rowNum);
+            result.Add(a);
         }
         return result;
     }
 
+
+    private HashSet<GridObject> GetGridObjectsInSquare(int xPos, int yPos, int range = 1)
+    {
+        HashSet<GridObject> result = new HashSet<GridObject>();
+        GridObject target = GetGridObjectAtCoordinates(xPos, yPos);
+        if (target != null)
+        {
+            for (int y = yPos - range; y <= yPos + range; y++)
+            {
+                for (int x = xPos - range; x <= xPos + range; x++)
+                {
+                    GridObject a = GetGridObjectAtCoordinates(x, y);
+                    if(a != null)
+                    {
+                        result.Add(a);
+                    }
+                }
+            }
+        }
+        
+        return result;
+    }
+
+
+    private HashSet<GridObject> GetGridObjectsInXShape(int xPos, int yPos, int range = 1)
+    {
+        HashSet<GridObject> result = new HashSet<GridObject>();
+
+        GridObject target = GetGridObjectAtCoordinates(xPos, yPos);
+        if (target != null)
+        {
+            //Add to both directions 
+            for (int i = 0 - range; i <= 0 + range; i++)
+            {
+                int x = selectedObject.x_posOngrid;
+                int y = selectedObject.y_posOngrid;
+                GridObject a = GetGridObjectAtCoordinates(x + i, y + i);
+                GridObject b = GetGridObjectAtCoordinates(x + i, y - i);   
+                if(a != null)
+                    result.Add(a);
+                if(b != null)
+                    result.Add(b);
+            }
+        }
+
+        return result;
+    }
 
 #endregion
 
@@ -210,6 +264,27 @@ public partial class GridManipulation : GridContainer
             else if (Input.IsActionJustPressed("ButtonRight"))
             {
                 TryMove(1, 0);
+            }
+
+            if (Input.IsActionJustPressed("HighLight1"))
+            {
+                HashSet<GridObject> objects = GetGridObjectsInColum(selectedObject.x_posOngrid);
+                HighLigthSelected(objects);
+            }
+            if (Input.IsActionJustPressed("HighLight2"))
+            {
+                HashSet<GridObject> objects = GetGridObjectsInRow(selectedObject.y_posOngrid);
+                HighLigthSelected(objects);
+            }
+            if (Input.IsActionJustPressed("HighLight3"))
+            {
+                HashSet<GridObject> objects = GetGridObjectsInSquare(selectedObject.x_posOngrid, selectedObject.y_posOngrid);
+                HighLigthSelected(objects);
+            }
+            if (Input.IsActionJustPressed("HighLight4"))
+            {
+                HashSet<GridObject> objects = GetGridObjectsInXShape(selectedObject.x_posOngrid, selectedObject.y_posOngrid);
+                HighLigthSelected(objects);
             }
         }
     }
@@ -241,7 +316,7 @@ public partial class GridManipulation : GridContainer
                 
                 HashSet<GridObject> mathches= FindMatches();
                 SwapGridObjects(selectedObject, targetObject, true);
-                await DestroyMatchedPieces(mathches);
+                await DestroySetOfPieces(mathches);
             }
             else if (targetObject != null && !CheckSwappedIsValidMatch(selectedObject, targetObject))
             {
@@ -272,8 +347,12 @@ public partial class GridManipulation : GridContainer
     }
 
 
-    
-    private async Task DestroyMatchedPieces(HashSet<GridObject> matchedPieces)
+    /// <summary>
+    /// destroys set of pieces usually after a match but can do otherwise as well
+    /// </summary>
+    /// <param name="matchedPieces"></param>
+    /// <returns></returns>
+    private async Task DestroySetOfPieces(HashSet<GridObject> matchedPieces)
     {
         List<Task> tasks = new List<Task>();
         foreach (var piece in matchedPieces)
@@ -359,6 +438,16 @@ public partial class GridManipulation : GridContainer
 
         await FoundMatch3();
 
+    }
+
+
+    private void HighLigthSelected(HashSet<GridObject> objects)
+    {
+        GD.Print("highlight");
+        foreach (GridObject gridObject in objects)
+        {
+            gridObject.HighLight();
+        }
     }
 #endregion
 
@@ -510,7 +599,7 @@ public partial class GridManipulation : GridContainer
             HashSet<GridObject> matchedPieces = FindMatches();
             if (matchedPieces.Count >= 3)
             {
-                await DestroyMatchedPieces(matchedPieces);
+                await DestroySetOfPieces(matchedPieces);
                 matchedPieces.Clear();
             }
         }
@@ -569,7 +658,52 @@ public partial class GridManipulation : GridContainer
     }
 
 #endregion
-   
+
+
+#region Destroy In Certain Pattern
+
+
+    /// <summary>
+    /// Destroys all Mana in a given row
+    /// </summary>
+    /// <param name="rowNum">Which row to destroy</param>
+    public async void DestroyInRow(int rowNum)
+    {
+        HashSet<GridObject> inRow = GetGridObjectsInRow(rowNum);
+        await DestroySetOfPieces(inRow);
+    }
+
+
+    /// <summary>
+    /// Destroys all Mana in a given Column
+    /// </summary>
+    /// <param name="columnNum">Which column to destroy</param>
+    public async void DestroyInColum(int columnNum)
+    {
+        HashSet<GridObject> inColumn = GetGridObjectsInColum(columnNum);
+        await DestroySetOfPieces(inColumn);
+    }
+
+
+    /// <summary>
+    /// Destroys all mana in square around given mana
+    /// </summary>
+    /// <param name="position">Position around which to destroy</param>
+    /// <param name="range">Who lager the square should be I guess in most cases 1</param>
+    public async Task DestroyInSquare(int x, int y, int range = 1)
+    {
+        HashSet<GridObject> inSquare = GetGridObjectsInSquare(x, y, range);
+        await DestroySetOfPieces(inSquare);
+    }
+
+
+    public async Task DestroyInXShape(int x, int y, int range = 1)
+    {
+        HashSet<GridObject> inXShape = GetGridObjectsInXShape(x, y, range);
+        await DestroySetOfPieces(inXShape);
+    }
+#endregion
+
    
     public override void _ExitTree()
     {

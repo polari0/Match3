@@ -2,7 +2,10 @@
 
 [ext_resource type="Script" uid="uid://c0bn6aslmep5s" path="res://Assets/Scripts/GameObjects/Match3SceneConrol.cs" id="1_tvvhv"]
 [ext_resource type="PackedScene" uid="uid://d0mryaljyf3xf" path="res://Assets/Scenes/GridObject.tscn" id="2_42p6h"]
+[ext_resource type="PackedScene" uid="uid://rson6bflednh" path="res://Assets/Scenes/GridCharacterstuff/CharacterInfoBox.tscn" id="2_juuaa"]
+[ext_resource type="PackedScene" uid="uid://bk35reb8ruoi8" path="res://Assets/Scenes/GridCharacterstuff/Ability.tscn" id="3_s66ct"]
 [ext_resource type="Script" uid="uid://dk7g30slxpx8g" path="res://Assets/Scripts/GameObjects/GridManipulation.cs" id="3_tvvhv"]
+[ext_resource type="PackedScene" uid="uid://di3thkji1hpki" path="res://Assets/Scenes/GridCharacterstuff/EnemyInfoBox.tscn" id="5_s55vw"]
 
 [node name="Match3Scene" type="Control" unique_id=1254009499 node_paths=PackedStringArray("GridContainer")]
 layout_mode = 3
@@ -27,10 +30,47 @@ mouse_filter = 2
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer" unique_id=787159514]
 layout_mode = 2
 
-[node name="PanelContainer" type="PanelContainer" parent="PanelContainer/HBoxContainer" unique_id=765954229]
+[node name="Player" type="PanelContainer" parent="PanelContainer/HBoxContainer" unique_id=765954229]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/HBoxContainer/Player" unique_id=1693739925]
+layout_mode = 2
+
+[node name="CharacterInfoBox" parent="PanelContainer/HBoxContainer/Player/VBoxContainer" unique_id=1932273910 instance=ExtResource("2_juuaa")]
+layout_mode = 2
+size_flags_stretch_ratio = 0.3
+
+[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/HBoxContainer/Player/VBoxContainer" unique_id=1516158815]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.7
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/HBoxContainer/Player/VBoxContainer/ScrollContainer" unique_id=1602618543]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.7
+offset_transform_enabled = true
+
+[node name="Ability" parent="PanelContainer/HBoxContainer/Player/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=2089606843 instance=ExtResource("3_s66ct")]
+layout_mode = 2
+
+[node name="Ability2" parent="PanelContainer/HBoxContainer/Player/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1514219624 instance=ExtResource("3_s66ct")]
+layout_mode = 2
+
+[node name="Ability3" parent="PanelContainer/HBoxContainer/Player/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1238947108 instance=ExtResource("3_s66ct")]
+layout_mode = 2
+
+[node name="Ability4" parent="PanelContainer/HBoxContainer/Player/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=488437983 instance=ExtResource("3_s66ct")]
+layout_mode = 2
+
+[node name="Ability5" parent="PanelContainer/HBoxContainer/Player/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=64856942 instance=ExtResource("3_s66ct")]
+layout_mode = 2
+
+[node name="Ability6" parent="PanelContainer/HBoxContainer/Player/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=2062629515 instance=ExtResource("3_s66ct")]
+layout_mode = 2
 
 [node name="PanelContainer2" type="PanelContainer" parent="PanelContainer/HBoxContainer" unique_id=280245638]
 layout_mode = 2
@@ -45,7 +85,43 @@ script = ExtResource("3_tvvhv")
 GridSize = Vector2(10, 10)
 GridObjectScene = ExtResource("2_42p6h")
 
-[node name="PanelContainer3" type="PanelContainer" parent="PanelContainer/HBoxContainer" unique_id=949216460]
+[node name="Enemy" type="PanelContainer" parent="PanelContainer/HBoxContainer" unique_id=949216460]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/HBoxContainer/Enemy" unique_id=1225291666]
+layout_mode = 2
+
+[node name="Enemy" parent="PanelContainer/HBoxContainer/Enemy/VBoxContainer" unique_id=1374032552 instance=ExtResource("5_s55vw")]
+layout_mode = 2
+size_flags_stretch_ratio = 0.3
+
+[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/HBoxContainer/Enemy/VBoxContainer" unique_id=1494143773]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.7
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/HBoxContainer/Enemy/VBoxContainer/ScrollContainer" unique_id=506193523]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.7
+
+[node name="Ability" parent="PanelContainer/HBoxContainer/Enemy/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1935354723 instance=ExtResource("3_s66ct")]
+layout_mode = 2
+
+[node name="Ability2" parent="PanelContainer/HBoxContainer/Enemy/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1679337997 instance=ExtResource("3_s66ct")]
+layout_mode = 2
+
+[node name="Ability3" parent="PanelContainer/HBoxContainer/Enemy/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=398688717 instance=ExtResource("3_s66ct")]
+layout_mode = 2
+
+[node name="Ability4" parent="PanelContainer/HBoxContainer/Enemy/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=2033248090 instance=ExtResource("3_s66ct")]
+layout_mode = 2
+
+[node name="Ability5" parent="PanelContainer/HBoxContainer/Enemy/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=826741253 instance=ExtResource("3_s66ct")]
+layout_mode = 2
+
+[node name="Ability6" parent="PanelContainer/HBoxContainer/Enemy/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1450872812 instance=ExtResource("3_s66ct")]
+layout_mode = 2

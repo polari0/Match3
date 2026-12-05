@@ -19,13 +19,13 @@ public partial class GridObject : Control
 
     public List<CompressedTexture2D> cellTextures = new List<CompressedTexture2D>()
     {
-        GD.Load<CompressedTexture2D>("res://Assets/Sprites/Slice-8.png"),
-        GD.Load<CompressedTexture2D>("res://Assets/Sprites/Slice-20.png"),
-        GD.Load<CompressedTexture2D>("res://Assets/Sprites/Slice-32.png"),
-        GD.Load<CompressedTexture2D>("res://Assets/Sprites/Slice-44.png"),
-        GD.Load<CompressedTexture2D>("res://Assets/Sprites/Slice-56.png"),
-        GD.Load<CompressedTexture2D>("res://Assets/Sprites/Slice-68.png"),
-        GD.Load<CompressedTexture2D>("res://Assets/Sprites/Slice-108.png")
+        GD.Load<CompressedTexture2D>("res://Assets/Sprites/ManaSprites/Slice-8.png"),
+        GD.Load<CompressedTexture2D>("res://Assets/Sprites/ManaSprites/Slice-20.png"),
+        GD.Load<CompressedTexture2D>("res://Assets/Sprites/ManaSprites/Slice-32.png"),
+        GD.Load<CompressedTexture2D>("res://Assets/Sprites/ManaSprites/Slice-44.png"),
+        GD.Load<CompressedTexture2D>("res://Assets/Sprites/ManaSprites/Slice-56.png"),
+        GD.Load<CompressedTexture2D>("res://Assets/Sprites/ManaSprites/Slice-68.png"),
+        GD.Load<CompressedTexture2D>("res://Assets/Sprites/ManaSprites/Slice-108.png")
     };
 
     public Vector2 CellSize = new Vector2(64, 64);
@@ -80,7 +80,7 @@ public partial class GridObject : Control
         Tween tween = cellTexture.CreateTween();
         Color color = cellTexture.Modulate;
         var random = new Random();
-        int type = random.Next(1, 6);
+        int type = random.Next(0, 6);
         cellType = (Globals.CellType)type;
         UpdateTexture();
         tween.TweenProperty(cellTexture, "modulate", new Color("#ffffff"), 0.2);
@@ -94,7 +94,7 @@ public partial class GridObject : Control
     {
 
         var random = new Random();
-        int type = random.Next(1, 6);
+        int type = random.Next(0, 6);
         cellType = (Globals.CellType)type;
         UpdateTexture();
     }
@@ -124,6 +124,11 @@ public partial class GridObject : Control
             cellTexture.Position = Vector2.Zero;
         }
     } 
+
+    public void HighLight()
+    {
+        cellTexture.GetChild<TextureRect>(0).Visible = true;
+    }
 
     /// <summary>
     /// simply sends a signal withthe mana's positon on grid should never be called outside of the event call from the node it self

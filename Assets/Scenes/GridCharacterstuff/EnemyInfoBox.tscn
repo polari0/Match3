@@ -1,0 +1,84 @@
+[gd_scene format=3 uid="uid://di3thkji1hpki"]
+
+[ext_resource type="Texture2D" uid="uid://cm2lyvoglnkgl" path="res://Assets/Sprites/CharacterSprites/Jace_Beleren_MTGA_avatar_BLB.webp" id="1_e2ryp"]
+[ext_resource type="Script" uid="uid://cth46jo01igvp" path="res://Assets/Scripts/GameObjects/Character/CharacterInfo.cs" id="1_iee0r"]
+[ext_resource type="PackedScene" uid="uid://cv0r874578y8p" path="res://Assets/Scenes/GridCharacterstuff/StatBar.tscn" id="2_iee0r"]
+
+[node name="CharacterInfoBox" type="Control" unique_id=1932273910]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_iee0r")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=147284048]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer" unique_id=1010857231]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.6
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Stats" type="VBoxContainer" parent="HBoxContainer/MarginContainer" unique_id=922972942]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HPBar" parent="HBoxContainer/MarginContainer/Stats" unique_id=1812733284 instance=ExtResource("2_iee0r")]
+layout_mode = 2
+metadata/StatName = "HP"
+
+[node name="FireMana" parent="HBoxContainer/MarginContainer/Stats" unique_id=406179280 instance=ExtResource("2_iee0r")]
+layout_mode = 2
+metadata/StatName = "Fire"
+
+[node name="WaterMana" parent="HBoxContainer/MarginContainer/Stats" unique_id=621537942 instance=ExtResource("2_iee0r")]
+layout_mode = 2
+metadata/StatName = "Water"
+
+[node name="EarthMana" parent="HBoxContainer/MarginContainer/Stats" unique_id=1408339366 instance=ExtResource("2_iee0r")]
+layout_mode = 2
+metadata/StatName = "Earth"
+
+[node name="LifeMana" parent="HBoxContainer/MarginContainer/Stats" unique_id=1667254652 instance=ExtResource("2_iee0r")]
+layout_mode = 2
+metadata/StatName = "Life"
+
+[node name="DeathMana" parent="HBoxContainer/MarginContainer/Stats" unique_id=1062211474 instance=ExtResource("2_iee0r")]
+layout_mode = 2
+metadata/StatName = "Death"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer" unique_id=217874740]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.4
+
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer" unique_id=1466027869]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.6
+texture = ExtResource("1_e2ryp")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="HBoxContainer/VBoxContainer" unique_id=2106274045]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.4
+text = "Name"
+horizontal_alignment = 1
+vertical_alignment = 1

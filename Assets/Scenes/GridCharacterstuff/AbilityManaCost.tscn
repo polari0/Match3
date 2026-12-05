@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://dt3fxyrx5kxku"]
+
+[ext_resource type="Texture2D" uid="uid://btsvrcn7gw0k8" path="res://Assets/Sprites/ManaSprites/Slice-8.png" id="1_e2u6u"]
+
+[node name="Control" type="TextureRect" unique_id=1951199279]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+texture = ExtResource("1_e2u6u")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="." unique_id=882485023]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -35.0
+grow_horizontal = 0
+grow_vertical = 2
+text = "Cost"
+horizontal_alignment = 1
+vertical_alignment = 1
